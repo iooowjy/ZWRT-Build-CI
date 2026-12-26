@@ -17,7 +17,7 @@ on:
       timezone: "Asia/Shanghai"
   workflow_dispatch:
     inputs:
-      # ---------- 默认勾选：这四台一次全编 ----------
+      # ---------- 默认勾选：这两台一次全编 ----------
       dev_star_sg350h:
         description: 'SG350H'
         type: boolean
@@ -25,11 +25,11 @@ on:
       dev_zte_g7615:
         description: 'G7615'
         type: boolean
-        default: true
+        default: false
       dev_zte_f7005mv3:
         description: 'F7005MV3'
         type: boolean
-        default: true
+        default: false
       dev_zte_g7615av5:
         description: 'G7615AV5'
         type: boolean
