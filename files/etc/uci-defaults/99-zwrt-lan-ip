@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# 默认 LAN IPv4 地址改为 192.168.5.1(config_generate 的兜底值是 192.168.1.1)。
+#
+# 为什么放在 uci-defaults 而不是 files/etc/config/network:
+#   /bin/config_generate 第 9 行是
+#       [ -s /etc/config/network -a -s /etc/config/system ] && exit 0
+#   预置整份 network 会让它整个跳过,板级 02_network 生成的 lan 网桥成员就全没了;
+#   而且 files/ 是全机型共享的,两块板子的拓扑由 DT label 决定,并不相同。
+#   这里只替换 lan 的 ipaddr,其余全部留给板级生成。
+#
+# 时序:
+#   config_generate 由 lib/preinit/82_config_generate 在 preinit 阶段调用,
+#   早于 /etc/init.d/boot 的 uci_apply_defaults,所以本脚本执行时
+#   /etc/config/network 已生成,network.lan 已存在。
+#   uci_apply_defaults 用 `. ./<file>` 源方式执行,并要求 exit 0 才会删除本文件;
+#   叠加层被清空(恢复出厂)后,本文件会从只读 rootfs 重新出现并再次生效。
+#
+# ipaddr 在 config_generate 里是 add_list 写成的 CIDR 列表
+#   (add_list network.$1.ipaddr='$ipad/$prefix')
+# 所以必须 delete 再 add_list,不能用 uci set 覆盖成裸地址,否则会丢掉前缀长度。
+
+[ -n "$(uci -q get network.lan)" ] || exit 0
+
+# 保留原前缀长度;取不到就按 config_generate 的默认 255.255.255.0。
+prefix="$(uci -q show network.lan 2>/dev/null |
+	sed -n "s/^network\.lan\.ipaddr\[[0-9]\{1,\}\]='[^']*[/]\([0-9]\{1,\}\)'.*$/\1/p" |
+	head -n 1)"
+[ -n "$prefix" ] || prefix=24
+
+uci -q delete network.lan.ipaddr
+uci -q add_list network.lan.ipaddr="192.168.5.1/$prefix"
+uci -q commit network
+
+exit 0
