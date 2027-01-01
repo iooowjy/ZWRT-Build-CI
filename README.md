@@ -74,7 +74,7 @@ ZWRT-Build/
 
 ## 支持的机型
 
-上游 `target/linux/zte/image/` 目前定义了 **17 个机型**，**全部 17 台都已接入工作流**（都是勾选项），默认勾选前四台（SG350H / G7615 / F7005MV3 / G7615AV5），一次构建全出这四台；其余按需点开。
+上游 `target/linux/zte/image/` 目前定义了 **17 个机型**，**全部 17 台都已接入工作流**（都是勾选项），默认只勾两台（SG350H / G7615AV5），定时构建也只出这两台；其余按需点开。
 
 | 默认 | input | Profile | 机型 | 产物 |
 |:---:|---|---|---|---|
@@ -96,7 +96,7 @@ ZWRT-Build/
 | | `dev_zte_zxslc-sr1010` | `zte_zxslc-sr1010` | ZTE ZXSLC SR1010 | sysupgrade + itb |
 | | `dev_zte_zxslc-sr1010-max` | `zte_zxslc-sr1010-max` | ZTE ZXSLC SR1010 Max | sysupgrade + itb |
 
-定时构建编 `star_sg350h` + `zte_g7615` + `zte_f7005mv3` + `zte_g7615av5`，四台并行、一次出齐；面板前四台就是这四台。
+定时构建只编 `star_sg350h` + `zte_g7615av5` 两台（与默认勾选一致），并行上限 4。
 
 > **G7615 V1 已恢复 PCIe/Wi-Fi 与 `sysupgrade.bin`**：上游（原 `next` 分支，2027-01-01 起统一为 `master`）在 2026-12-14/15 合入 `a89eb08`、`356d446`、`ce48c36` 等提交，重新启用设备树中的 `pcie0/pcie1/msi0/msi1/woe`（仅 `pcie2/msi2` 仍为 `disabled`），修复 ZX279132 冷启动 PCIe AXI 挂死、WAN DHCP/端口同步与 PVT hwmon，并默认装配原生 MT7916 Wi-Fi（`kmod-mt7915e`、`kmod-mt7916-firmware`、`wpad-openssl`、`zte-wlan-caldata`）与 `zte-meshd`/`luci-app-zmesh`。上游目前仍把 G7615 V1 标为测试/未实机验证机型，刷机前请确认能自行救砖。
 >
@@ -132,14 +132,14 @@ Actions → 左侧 `Build Firmware` → `Run workflow`，按需勾选：
 
 | 参数 | 默认 | 说明 |
 |---|:---:|---|
-| `dev_*` | 前四台 | 要编哪些机型，可多选，并行上限 4 |
+| `dev_*` | SG350H + G7615AV5 | 要编哪些机型，可多选，并行上限 4 |
 | `release` | ✅ | 编完创建 Release；定时触发总是创建 |
 | `check_only` | ⬜ | 只验证配置不编译，约 2~5 分钟，用来验证包名 |
 | `upstream_ref` | 留空 | 上游的 ref，可填分支 / 标签 / commit；留空时用 `vars.UPSTREAM_REF` 或 `master` |
 
 只想验证配置时勾 `check_only` 即可，编译、上传 artifact 和 Release 都会自动跳过（不需要再手动关 `release`）。
 
-一个机型都不勾会直接 `::error::` 退出，不会偷偷回落到默认四台（回落只对定时触发生效）。
+一个机型都不勾会直接 `::error::` 退出，不会偷偷回落到默认机型（回落只对定时触发生效，且只回落两台）。
 
 **定时**
 

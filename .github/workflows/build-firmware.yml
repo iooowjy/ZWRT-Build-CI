@@ -9,7 +9,7 @@ on:
   #   每天 21:07        '7 21 * * *'
   #   每 3 天           '7 21 */3 * *'
   #   每周一 21:07      '7 21 * * 1'
-  # 定时跑时用的是下面「默认被选中」的四台机型
+  # 定时跑时用的是下面「默认被选中」的两台机型（SG350H / G7615AV5）
   schedule:
     - cron: '7 21 * * *'
       timezone: "Asia/Shanghai"
@@ -111,8 +111,8 @@ permissions:
 
 jobs:
   # 先把勾选的机型汇总成一个矩阵
-  #   定时触发（inputs 全空）→ 回落到默认四台
-  #   手动触发但一个都没勾 → 直接报错，不再偷偷编默认四台
+  #   定时触发（inputs 全空）→ 回落到默认两台（SG350H / G7615AV5）
+  #   手动触发但一个都没勾 → 直接报错，不再偷偷编默认机型
   prepare:
     name: 汇总机型
     runs-on: ubuntu-22.04
@@ -165,13 +165,14 @@ jobs:
           [ "$D16" = "true" ] && list="$list zte_f7615mv3"
           [ "$D17" = "true" ] && list="$list zte_f7615mv30"
 
-          # 回落只对定时触发生效：手动触发全不勾是「没想好」，不是「要默认四台」
+          # 回落只对定时触发生效：手动触发全不勾是「没想好」，不是「要默认编」
+          # 定时只编两台（SG350H + G7615AV5），与 inputs 的 default 保持一致，避免偷偷编四台
           if [ -z "${list// /}" ]; then
             if [ "$EVENT" = "schedule" ]; then
-              list="star_sg350h zte_g7615 zte_f7005mv3 zte_g7615av5"
-              echo "[i] 定时触发，使用默认四台"
+              list="star_sg350h zte_g7615av5"
+              echo "[i] 定时触发，使用默认两台：star_sg350h + zte_g7615av5"
             else
-              echo "::error::一个机型都没勾。手动触发必须至少选一台（定时触发才会自动用默认四台）"
+              echo "::error::一个机型都没勾。手动触发必须至少选一台（定时触发才会自动用默认两台）"
               exit 1
             fi
           fi
