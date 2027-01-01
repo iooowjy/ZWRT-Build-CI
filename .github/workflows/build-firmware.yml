@@ -109,6 +109,12 @@ permissions:
   contents: write
   actions: write
 
+# 同一时间只允许一轮构建在跑：手动触发与定时任务重叠时，后来的排队等待，
+# 避免两个 run 并发构建时，先结束那个 run 的 cleanup 把另一个 run 刚发的 Release 当成旧版本删掉
+concurrency:
+  group: build-firmware-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   # 先把勾选的机型汇总成一个矩阵
   #   定时触发（inputs 全空）→ 回落到默认两台（SG350H / G7615AV5）
@@ -214,7 +220,7 @@ jobs:
       # ccache 加速：按内容校验编译器，避免每次 runner 重建工具链导致 mtime 变化使缓存失效
       CCACHE_COMPILERCHECK: content
       CCACHE_SLOPPINESS: file_macro,locale,time_macros
-      CCACHE_MAXSIZE: 3G
+      CCACHE_MAXSIZE: 6G
     steps:
       - name: 准备 /mnt 编译盘
         run: |
